@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>21秒檢查器 — 你的幣，21 秒就沒了嗎？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem;}
+body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));}
+
+:root {
+--bg: #f6f7f5;
+--surface: #ffffff;
+--surface-2: #eef0ec;
+--ink: #101613;
+--ink-2: #4a554e;
+--ink-3: #7c887f;
+--line: #d8ddd6;
+--line-strong: #101613;
+--accent: #e8490f;
+--accent-ink: #ffffff;
+--green: #177245;
+--green-bg: #e2f2e7;
+--yellow: #9a6a00;
+--yellow-bg: #fdf0d3;
+--orange: #c2510a;
+--orange-bg: #fdeadb;
+--red: #c81e1e;
+--red-bg: #fde3e3;
+--mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+--sans: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #0b0e0c;
+--surface: #121613;
+--surface-2: #1a1f1b;
+--ink: #edf2ee;
+--ink-2: #a7b3aa;
+--ink-3: #6e7c72;
+--line: #262d27;
+--line-strong: #edf2ee;
+--accent: #ff5a1f;
+--green: #4cc38a;
+--green-bg: #12291d;
+--yellow: #f0b429;
+--yellow-bg: #2c2207;
+--orange: #ff8a4c;
+--orange-bg: #2f1c0d;
+--red: #ff6b6b;
+--red-bg: #331314;
+}
+}
+
+* { box-sizing: border-box;}
+html { scroll-behavior: smooth;}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: var(--sans);
+font-size: 16px;
+line-height: 1.65;
+-webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px;}
+
+/* ---------- Hero ---------- */
+.hero { padding: 44px 0 8px;}
+.hero-meta {
+font-family: var(--mono);
+font-size: 12.5px;
+letter-spacing: 0.04em;
+color: var(--ink-2);
+display: flex; flex-wrap: wrap; gap: 6px 18px;
+border-bottom: 1px solid var(--line);
+padding-bottom: 14px;
+}
+.hero-meta b { color: var(--accent); font-weight: 700;}
+.hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; padding: 26px 0 6px;}
+.hero-title {
+margin: 0;
+font-size: clamp(34px, 8.4vw, 58px);
+font-weight: 900;
+line-height: 1.12;
+letter-spacing: -0.01em;
+}
+.hl { color: var(--accent);}
+.hero-sub { margin: 16px 0 0; font-size: 17px; color: var(--ink-2); max-width: 34em;}
+.hero-sub strong { color: var(--ink);}
+.big-timer { text-align: right;}
+.timer-num {
+font-family: var(--mono);
+font-size: clamp(72px, 18vw, 128px);
+font-weight: 700;
+line-height: 0.95;
+color: var(--ink);
+font-variant-numeric: tabular-nums;
+}
+.timer-num small { font-size: 0.38em; color: var(--accent); font-weight: 700;}
+.timer-cap { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 6px;}
+@media (max-width: 560px) {
+.hero-grid { grid-template-columns: 1fr;}
+.big-timer { text-align: left; display: flex; align-items: baseline; gap: 14px;}
+.timer-cap { margin-top: 0;}
+}
+
+.safety-strip {
+margin: 22px 0 0;
+border: 1.5px solid var(--line-strong);
+background: var(--surface);
+padding: 13px 16px;
+display: flex; gap: 12px; align-items: flex-start;
+font-size: 14.5px;
+}
+.strip-mark {
+font-family: var(--mono); font-weight: 700; color: var(--accent);
+border: 1.5px solid var(--accent); padding: 1px 7px; font-size: 12px; flex: none; margin-top: 2px;
+white-space: nowrap;
+}
+.safety-strip p { margin: 0;}
+.safety-strip strong { font-weight: 900;}
+
+/* ---------- Sections ---------- */
+section { padding: 40px 0 4px;}
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px;}
+.sec-no { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700;}
+.sec-head h2 { margin: 0; font-size: clamp(22px, 5.4vw, 29px); font-weight: 900; line-height: 1.25;}
+.sec-lede { color: var(--ink-2); margin: 4px 0 20px; max-width: 38em;}
+
+/* ---------- Checker form ---------- */
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;}
+.presets span { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); align-self: center; margin-right: 2px;}
+.preset-btn {
+font-family: var(--sans); font-size: 13.5px; font-weight: 700;
+background: var(--surface); color: var(--ink);
+border: 1px solid var(--line); border-radius: 999px;
+padding: 8px 14px; min-height: 38px; cursor: pointer;
+}
+.preset-btn:hover { border-color: var(--ink);}
+.preset-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink);}
+
+fieldset { border: 0; margin: 0 0 26px; padding: 0;}
+legend { font-weight: 900; font-size: 16.5px; margin-bottom: 4px; display: block; padding: 0;}
+.f-hint { font-size: 13.5px; color: var(--ink-3); margin: 0 0 12px;}
+.f-hint code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 5px;}
+
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;}
+.opts-two { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));}
+.opt { position: relative; display: block; cursor: pointer;}
+.opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0;}
+.opt-card {
+display: block; height: 100%;
+border: 1.5px solid var(--line); background: var(--surface);
+padding: 12px 14px; min-height: 52px;
+transition: border-color 0.12s, background 0.12s;
+}
+.opt-card b { display: block; font-size: 15px; font-weight: 700; line-height: 1.4;}
+.opt-card small { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; margin-top: 2px;}
+.opt-card-mono { font-family: var(--mono); font-size: 12px; color: var(--ink-2);}
+.opt input:checked +.opt-card { border-color: var(--line-strong); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong);}
+.opt input:checked +.opt-card b::before { content: "▸ "; color: var(--accent);}
+.opt input:focus-visible +.opt-card { outline: 2px solid var(--accent); outline-offset: 2px;}
+.opt-card:hover { border-color: var(--ink-3);}
+
+.run-btn {
+width: 100%;
+background: var(--accent); color: var(--accent-ink);
+border: 0; font-family: var(--sans); font-weight: 900; font-size: 18px;
+padding: 16px 20px; min-height: 56px; cursor: pointer;
+display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.run-btn:hover { filter: brightness(1.07);}
+.run-btn:active { transform: translateY(1px);}
+.run-mono { font-family: var(--mono); font-weight: 700; font-size: 15px;}
+.form-note { text-align: center; font-size: 13px; color: var(--ink-3); margin: 10px 0 0;}
+
+/* ---------- Result ---------- */
+#result { display: none;}
+#result.show { display: block;}
+.verdict {
+border: 2px solid var(--line-strong);
+background: var(--surface);
+padding: 22px 20px 18px;
+margin-top: 8px;
+}
+.verdict-top { display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; align-items: center;}
+@media (max-width: 560px) {.verdict-top { grid-template-columns: 1fr;}}
+.score-num {
+font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums;
+font-size: 84px; line-height: 1;
+}
+.score-num small { font-size: 22px; color: var(--ink-3);}
+.score-cap { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 4px;}
+.level-badge {
+display: inline-block; font-weight: 900; font-size: 15px;
+padding: 5px 12px; margin-bottom: 8px;
+}
+.lv-low { background: var(--green-bg); color: var(--green);}
+.lv-mid { background: var(--yellow-bg); color: var(--yellow);}
+.lv-high { background: var(--orange-bg); color: var(--orange);}
+.lv-crit { background: var(--red-bg); color: var(--red);}
+.verdict-line { font-size: clamp(19px, 5vw, 24px); font-weight: 900; line-height: 1.4; margin: 0 0 6px;}
+.verdict-sub { color: var(--ink-2); margin: 0; font-size: 15px;}
+
+.meter { height: 10px; background: var(--surface-2); margin: 20px 0 6px; position: relative; overflow: hidden;}
+.meter i { display: block; height: 100%; width: 0; transition: width 0.9s cubic-bezier(0.22,0.8,0.3,1);}
+.meter-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--ink-3);}
+
+.dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;}
+@media (max-width: 560px) {.dual { grid-template-columns: 1fr;}}
+.dual-card { border: 1.5px solid var(--line); background: var(--surface); padding: 16px;}
+.dual-card h3 { margin: 0 0 2px; font-size: 16px; font-weight: 900;}
+.dual-en { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);}
+.dual-v { font-family: var(--mono); font-size: 40px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums;}
+.dual-v small { font-size: 15px; color: var(--ink-3);}
+.dual-card p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2);}
+.mini-meter { height: 6px; background: var(--surface-2); margin-top: 10px; overflow: hidden;}
+.mini-meter i { display: block; height: 100%; width: 0; transition: width 0.9s cubic-bezier(0.22,0.8,0.3,1);}
+
+.factors { margin-top: 18px; border: 1.5px solid var(--line); background: var(--surface); padding: 6px 18px;}
+.factors h3 { font-size: 15px; font-weight: 900; margin: 14px 0 4px;}
+.factor { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; align-items: baseline;}
+.factor-tag { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 2px 8px; flex: none; white-space: nowrap;}
+.factor p { margin: 0;}
+.factor p b { font-weight: 700;}
+.tag-up { background: var(--red-bg); color: var(--red);}
+.tag-mid { background: var(--yellow-bg); color: var(--yellow);}
+.tag-ok { background: var(--green-bg); color: var(--green);}
+
+/* simulation */
+.sim { margin-top: 18px; border: 1.5px dashed var(--ink-3); background: var(--surface); padding: 18px;}
+.sim h3 { margin: 0 0 4px; font-size: 16px; font-weight: 900;}
+.sim p { margin: 0 0 14px; font-size: 14px; color: var(--ink-2);}
+.sim-display { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;}
+.sim-time { font-family: var(--mono); font-size: 54px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; min-width: 190px;}
+.sim-time small { font-size: 18px; color: var(--ink-3);}
+.sim-phase { font-family: var(--mono); font-size: 13.5px; color: var(--accent); font-weight: 700; min-height: 1.4em;}
+.sim-bar { height: 8px; background: var(--surface-2); margin-top: 14px; overflow: hidden;}
+.sim-bar i { display: block; height: 100%; width: 0; background: var(--accent);}
+.sim-btn {
+margin-top: 16px; background: var(--ink); color: var(--bg); border: 0;
+font-family: var(--sans); font-weight: 900; font-size: 15px;
+padding: 12px 20px; min-height: 46px; cursor: pointer;
+}
+.sim-btn:disabled { opacity: 0.45; cursor: default;}
+
+/* checklist */
+.checklist { list-style: none; margin: 0; padding: 0; counter-reset: step;}
+.checklist li {
+counter-increment: step;
+display: flex; gap: 14px;
+border: 1.5px solid var(--line); background: var(--surface);
+padding: 15px 16px; margin-bottom: 8px; align-items: flex-start;
+}
+.checklist li::before {
+content: counter(step, decimal-leading-zero);
+font-family: var(--mono); font-weight: 700; font-size: 14px;
+color: var(--accent); flex: none; margin-top: 2px;
+}
+.checklist-text { flex: 1; min-width: 0;}
+.checklist-text b { display: block; font-size: 15.5px;}
+.checklist-text p { margin: 2px 0 0; font-size: 14px; color: var(--ink-2);}
+.checklist-pri { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 7px; flex: none; margin-top: 3px; white-space: nowrap;}
+.pri-now { background: var(--red-bg); color: var(--red);}
+.pri-soon { background: var(--yellow-bg); color: var(--yellow);}
+.pri-watch { background: var(--green-bg); color: var(--green);}
+
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;}
+.ghost-btn {
+background: var(--surface); color: var(--ink); border: 1.5px solid var(--line-strong);
+font-family: var(--sans); font-weight: 700; font-size: 14.5px;
+padding: 11px 18px; min-height: 46px; cursor: pointer;
+}
+.ghost-btn:hover { background: var(--surface-2);}
+.toast {
+position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700;
+padding: 11px 18px; opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 50;
+max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0);}
+
+/* ---------- Explainer ---------- */
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+@media (max-width: 640px) {.vs { grid-template-columns: 1fr;}}
+.vs-card { border: 1.5px solid var(--line); background: var(--surface); padding: 18px;}
+.vs-card h3 { margin: 0 0 10px; font-size: 17px; font-weight: 900;}
+.vs-card ul { margin: 0; padding-left: 1.15em;}
+.vs-card li { margin-bottom: 8px; font-size: 14.5px;}
+.vs-card li::marker { color: var(--accent); font-weight: 700;}
+.vs-said { border-color: var(--line-strong);}
+.attack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;}
+@media (max-width: 640px) {.attack-grid { grid-template-columns: 1fr;}}
+.attack { background: var(--ink); color: var(--bg); padding: 18px;}
+.attack-en { font-family: var(--mono); font-size: 11.5px; opacity: 0.65;}
+.attack h3 { margin: 2px 0 8px; font-size: 17px; font-weight: 900;}
+.attack p { margin: 0; font-size: 14px; opacity: 0.88;}
+.attack-window { font-family: var(--mono); font-weight: 700; margin-top: 12px; font-size: 13px;}
+.attack-window b { color: var(--accent); font-size: 20px;}
+
+.paper-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px;}
+.fact { border: 1.5px solid var(--line); background: var(--surface); padding: 14px 16px;}
+.fact-n { font-family: var(--mono); font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums;}
+.fact-n em { font-style: normal; color: var(--accent);}
+.fact p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2);}
+
+/* ---------- News ---------- */
+.news-list { display: grid; gap: 10px;}
+.news-item { border: 1.5px solid var(--line); background: var(--surface); padding: 18px;}
+.news-item h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 900; line-height: 1.45;}
+.news-meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; color: var(--ink-3); margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 4px 14px;}
+.news-meta b { color: var(--accent); font-weight: 700;}
+.news-item p { margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2);}
+.news-item p:last-child { margin-bottom: 0;}
+.news-item p strong, .news-item li strong { color: var(--ink);}
+.news-quote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 2px 0 2px 12px; font-size: 14.5px; color: var(--ink); line-height: 1.6;}
+.news-members { font-size: 13px !important; color: var(--ink-3) !important;}
+.chain-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14.5px;}
+.chain-table th { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); text-align: left; font-weight: 500; padding: 6px 8px 6px 0; border-bottom: 1.5px solid var(--line-strong);}
+.chain-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top;}
+.chain-table td:last-child, .chain-table th:last-child { padding-right: 0; text-align: right;}
+.chain-table .pct { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;}
+.chain-table .old { font-family: var(--mono); font-size: 13px; color: var(--ink-3); white-space: nowrap;}
+.news-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 10px 0 8px;}
+.news-price-n { font-family: var(--mono); font-size: 32px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;}
+.news-price-n em { font-style: normal; color: var(--green); font-size: 20px;}
+.news-price-cap { font-size: 13px; color: var(--ink-3);}
+
+/* ---------- Pricing ---------- */
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;}
+@media (max-width: 700px) {.plans { grid-template-columns: 1fr;}}
+.plan { border: 1.5px solid var(--line); background: var(--surface); padding: 20px 18px; display: flex; flex-direction: column;}
+.plan-hot { border-color: var(--line-strong); box-shadow: inset 0 0 0 1px var(--line-strong);}
+.plan-name { font-weight: 900; font-size: 16px;}
+.plan-price { font-family: var(--mono); font-size: 30px; font-weight: 700; margin: 8px 0 2px;}
+.plan-price small { font-size: 13px; color: var(--ink-3); font-weight: 400;}
+.plan-tag { font-family: var(--mono); font-size: 11.5px; color: var(--accent); font-weight: 700;}
+.plan ul { margin: 12px 0 18px; padding-left: 1.15em; font-size: 14px; color: var(--ink-2);}
+.plan li { margin-bottom: 6px;}
+.plan-note { margin-top: auto; font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 10px;}
+.plan button {
+margin-top: 12px; width: 100%; min-height: 46px; cursor: pointer;
+font-family: var(--sans); font-weight: 900; font-size: 15px;
+border: 1.5px solid var(--line-strong); background: transparent; color: var(--ink);
+}
+.plan-hot button { background: var(--accent); border-color: var(--accent); color: var(--accent-ink);}
+.plan .paddle-btn { margin-top: 8px; background: var(--ink); color: var(--bg); border-color: var(--ink); font-size: 14px;}
+.plan .paddle-btn:hover { filter: brightness(1.15);}
+.sandbox-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-3); text-align: center;}
+.unlock-status { margin-top: 8px; font-family: var(--mono); font-size: 12px; font-weight: 700; text-align: center; padding: 6px 8px; background: var(--surface-2); color: var(--ink-2);}
+.unlock-status.is-unlocked { background: var(--green-bg); color: var(--green);}
+.sandbox-box { margin-top: 10px; border: 1.5px dashed var(--ink-3); background: var(--surface); padding: 18px;}
+.sandbox-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;}
+.sandbox-badge { font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; background: var(--yellow-bg); color: var(--yellow); padding: 3px 8px;}
+.sandbox-box p { margin: 6px 0 0; font-size: 14px; color: var(--ink-2);}
+.sandbox-box p strong { color: var(--ink);}
+.sandbox-small { font-size: 12.5px !important; color: var(--ink-3) !important;}
+.monitor-status { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;}
+.monitor-status b { font-weight: 900;}
+.monitor-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); flex: none; position: relative; top: -1px;}
+.monitor-status.is-active .monitor-dot { background: var(--green);}
+.paid-report { margin-top: 18px; border: 2px solid var(--line-strong); background: var(--surface); padding: 18px;}
+.paid-report h3 { margin: 0 0 4px; font-size: 16px; font-weight: 900;}
+.paid-report h3 span { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--accent); margin-left: 6px;}
+.paid-report p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2);}
+.paid-report .paddle-btn { margin-top: 12px; background: var(--ink); color: var(--bg); border: 0; font-family: var(--sans); font-weight: 900; font-size: 14.5px; padding: 12px 18px; min-height: 46px; cursor: pointer; width: 100%;}
+.paid-report .ghost-btn { margin-top: 12px;}
+
+/* ---------- Legal ---------- */
+.legal-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;}
+.legal-links a {
+font-size: 13.5px; font-weight: 700; color: var(--ink); text-decoration: none;
+border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px;
+}
+.legal-links a:hover { border-color: var(--ink);}
+.legal-list { display: grid; gap: 10px;}
+.legal-card { border: 1.5px solid var(--line); background: var(--surface); padding: 20px 18px;}
+.legal-card h3 { margin: 0 0 4px; font-size: 18px; font-weight: 900; line-height: 1.35;}
+.legal-en { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.03em;}
+.legal-card p { margin: 10px 0 0; font-size: 14.5px; color: var(--ink-2); max-width: 44em;}
+.legal-card ul { margin: 10px 0 0; padding-left: 1.15em; font-size: 14.5px; color: var(--ink-2);}
+.legal-card li { margin-bottom: 7px;}
+.legal-card li::marker { color: var(--accent); font-weight: 700;}
+.legal-card strong { color: var(--ink);}
+.legal-card a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; word-break: break-all;}
+
+.faq { border-top: 1.5px solid var(--line-strong); margin-top: 8px;}
+.faq details { border-bottom: 1px solid var(--line);}
+.faq summary { font-weight: 700; font-size: 15.5px; padding: 15px 4px; cursor: pointer; min-height: 44px;}
+.faq details p { margin: 0; padding: 0 4px 16px; font-size: 14.5px; color: var(--ink-2); max-width: 42em;}
+
+footer { margin-top: 48px; border-top: 1px solid var(--line); padding: 22px 0 40px;}
+footer p { font-size: 12.5px; color: var(--ink-3); margin: 0 0 8px; max-width: 46em;}
+.footer-contact { font-size: 14.5px !important; color: var(--ink) !important; line-height: 1.6; margin: 0 0 14px !important; padding: 14px 16px; border: 1.5px solid var(--line); background: var(--surface); max-width: 100% !important;}
+.footer-contact strong { font-weight: 900;}
+.footer-contact a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; font-family: var(--mono); font-size: 15px;}
+.footer-sig { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2);}
+
+@media (prefers-reduced-motion: reduce) {
+html { scroll-behavior: auto;}
+.meter i,.mini-meter i { transition: none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+<div class="hero-meta">
+<span>GOOGLE QUANTUM AI 論文 · 2026.12.08</span>
+<span>主題：<b>secp256k1 量子風險</b></span>
+<span>出處：Threads @larry010499「世界第一等」</span>
+</div>
+<div class="hero-grid">
+<div>
+<h1 class="hero-title">你的幣，<br /><span class="hl">21 秒</span>就沒了嗎？</h1>
+<p class="hero-sub">谷歌說：13 台量子電腦組隊，理論上 21 秒算出你的比特幣私鑰。先別急著賣——<strong>那 13 台電腦，連影子都還沒有。</strong>這支檢查器不賣恐懼，只回答一件事：你的地址，到底排在危險名單的第幾位。</p>
+</div>
+<div class="big-timer" aria-hidden="true">
+<div class="timer-num">21<small>秒</small></div>
+<div class="timer-cap">THEORETICAL BREAK TIME<br />理論破解時間 · 機器尚不存在</div>
+</div>
+</div>
+<div class="safety-strip">
+<span class="strip-mark">先講清楚</span>
+<p><strong>永遠不要在任何網站輸入私鑰或助記詞。</strong>本工具不連錢包、不問地址、不碰私鑰——你只需要回答 6 個關於「使用習慣」的問題。有人跟你要私鑰的，都是詐騙，沒有例外。</p>
+</div>
+</header>
+
+<!-- ================= CHECKER ================= -->
+<section id="checker">
+<div class="sec-head"><span class="sec-no">01</span><h2>開始檢查</h2></div>
+<p class="sec-lede">量子攻擊偷的不是你的幣，是你的<strong>公鑰</strong>。公鑰有沒有曝光、曝光多久，決定你危不危險。照實回答，30 秒出結果。</p>
+
+<div class="presets" role="group" aria-label="快速情境">
+<span>快速情境 →</span>
+<button type="button" class="preset-btn" data-preset="old">中本聰時代老地址</button>
+<button type="button" class="preset-btn" data-preset="normal">一般自管錢包</button>
+<button type="button" class="preset-btn" data-preset="taproot">Taproot 新錢包</button>
+<button type="button" class="preset-btn" data-preset="cold">長期冷儲存大戶</button>
+<button type="button" class="preset-btn" data-preset="exchange">放交易所</button>
+</div>
+
+<form id="checkForm" novalidate>
+<fieldset>
+<legend>1. 你查的是哪種幣？</legend>
+<p class="f-hint">比特幣和以太幣都用同一條橢圓曲線 secp256k1 簽名，這也是論文點名的目標。</p>
+<div class="opts" id="coinOpts">
+<label class="opt"><input type="radio" name="coin" value="btc" checked /><span class="opt-card"><b>比特幣 BTC</b><small>地址開頭 1 / 3 / bc1</small></span></label>
+<label class="opt"><input type="radio" name="coin" value="eth" /><span class="opt-card"><b>以太幣 ETH</b><small>地址開頭 0x</small></span></label>
+<label class="opt"><input type="radio" name="coin" value="other" /><span class="opt-card"><b>其他幣</b><small>同樣用 secp256k1 的鏈</small></span></label>
+</div>
+</fieldset>
+
+<fieldset>
+<legend id="addrLegend">2. 你的地址是哪一型？</legend>
+<p class="f-hint" id="addrHint">看地址開頭就知道。<code>1</code> 是最老的一代，<code>bc1p</code> 是 Taproot。不確定就選「不知道」。</p>
+<div class="opts opts-two" id="addrOpts"></div>
+</fieldset>
+
+<fieldset>
+<legend>3. 你曾經從這個地址「轉出」過錢嗎？</legend>
+<p class="f-hint">關鍵題。只要轉出過一次，你的公鑰就永久留在區塊鏈上，誰都看得到——包括未來的量子電腦。</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="spent" value="yes" /><span class="opt-card"><b>有，轉出過</b><small>公鑰已曝光</small></span></label>
+<label class="opt"><input type="radio" name="spent" value="no" checked /><span class="opt-card"><b>沒有，只收過</b><small>公鑰還藏在雜湊後面</small></span></label>
+<label class="opt"><input type="radio" name="spent" value="unknown" /><span class="opt-card"><b>不記得了</b><small>用最保守的方式估</small></span></label>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>4. 你會重複使用同一個地址收款嗎？</legend>
+<p class="f-hint">每次收款都貼同一個地址，等於把同一個目標釘在牆上，讓人慢慢瞄準。</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="reuse" value="always" /><span class="opt-card"><b>一直都用同一個</b><small>薪水、收款都固定一個地址</small></span></label>
+<label class="opt"><input type="radio" name="reuse" value="sometimes" /><span class="opt-card"><b>偶爾重複</b><small>大多用新的，有時偷懶</small></span></label>
+<label class="opt"><input type="radio" name="reuse" value="never" checked /><span class="opt-card"><b>每次都換新的</b><small>錢包自動產生新地址</small></span></label>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>5. 這筆幣平常怎麼放、放多久？</legend>
+<p class="f-hint">放得越久，留給未來攻擊者的時間就越多。這題決定的是「靜置風險」。</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="storage" value="cold" /><span class="opt-card"><b>冷錢包長期放</b><small>打算放好幾年，不太動</small></span></label>
+<label class="opt"><input type="radio" name="storage" value="hot" checked /><span class="opt-card"><b>熱錢包常交易</b><small>手機 / 瀏覽器錢包，進出頻繁</small></span></label>
+<label class="opt"><input type="radio" name="storage" value="exchange" /><span class="opt-card"><b>放交易所</b><small>私鑰在交易所手上</small></span></label>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>6. 這筆幣大概多少錢？</legend>
+<p class="f-hint">金額不影響「會不會被攻擊」，影響的是「被攻擊到有多痛」——還有攻擊者願不願意為你排隊。</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="amount" value="small" checked /><span class="opt-card"><b>小額試水</b><small>不見了也睡得著</small></span></label>
+<label class="opt"><input type="radio" name="amount" value="mid" /><span class="opt-card"><b>一筆像樣的錢</b><small>不見了會痛一陣子</small></span></label>
+<label class="opt"><input type="radio" name="amount" value="large" /><span class="opt-card"><b>大額</b><small>不見了會改變生活</small></span></label>
+<label class="opt"><input type="radio" name="amount" value="allin" /><span class="opt-card"><b>身家都在裡面</b><small>不見了……不要想</small></span></label>
+</div>
+</fieldset>
+
+<button type="submit" class="run-btn">開始檢查 <span class="run-mono">→ RUN CHECK</span></button>
+<p class="form-note">結果只在你這台裝置上計算，不送出任何資料。</p>
+</form>
+</section>
+
+<!-- ================= RESULT ================= -->
+<section id="result" aria-live="polite">
+<div class="sec-head"><span class="sec-no">02</span><h2>你的判決書</h2></div>
+
+<div class="verdict">
+<div class="verdict-top">
+<div>
+<div class="score-num"><span id="scoreNum">0</span><small>/100</small></div>
+<div class="score-cap">量子暴露分數 QUANTUM EXPOSURE</div>
+</div>
+<div>
+<span class="level-badge" id="levelBadge">—</span>
+<p class="verdict-line" id="verdictLine">—</p>
+<p class="verdict-sub" id="verdictSub">—</p>
+</div>
+</div>
+<div class="meter"><i id="meterFill"></i></div>
+<div class="meter-scale"><span>0 公鑰深藏不露</span><span>50 已被點名</span><span>100 21 秒收尾</span></div>
+
+<div class="dual">
+<div class="dual-card">
+<h3>靜置風險 <span class="dual-en">RESTING ATTACK</span></h3>
+<div class="dual-v"><span id="restNum">0</span><small>/100</small></div>
+<div class="mini-meter"><i id="restFill"></i></div>
+<p id="restNote">—</p>
+</div>
+<div class="dual-card">
+<h3>轉帳風險 <span class="dual-en">IN-FLIGHT ATTACK</span></h3>
+<div class="dual-v"><span id="flyNum">0</span><small>/100</small></div>
+<div class="mini-meter"><i id="flyFill"></i></div>
+<p id="flyNote">—</p>
+</div>
+</div>
+
+<div class="factors">
+<h3>分數是怎麼來的</h3>
+<div id="factorList"></div>
+</div>
+
+<div class="sim">
+<h3>模擬一次 21 秒攻擊</h3>
+<p>假設那 13 台機器明天就出生、你的公鑰已經在手上——攻擊者會怎麼花這 21 秒？按下去看。這是論文描述的流程，不是真的有人在攻擊你。</p>
+<div class="sim-display">
+<div class="sim-time"><span id="simTime">21.0</span><small> 秒</small></div>
+<div class="sim-phase" id="simPhase">待命 — 等待你的公鑰出現</div>
+</div>
+<div class="sim-bar"><i id="simFill"></i></div>
+<button type="button" class="sim-btn" id="simBtn">▶ 模擬攻擊</button>
+</div>
+</div>
+
+<div style="height:26px"></div>
+<div class="sec-head"><span class="sec-no">03</span><h2>你的升級清單</h2></div>
+<p class="sec-lede">照你的檢查結果排的，先做紅色的。好消息是：<strong>現在能做的每一步，都不用等量子電腦，也不用花大錢。</strong></p>
+<ol class="checklist" id="checklist"></ol>
+
+<div class="result-actions">
+<button type="button" class="ghost-btn" id="copyBtn">複製檢查結果</button>
+<button type="button" class="ghost-btn" id="dlBtn">下載檢查摘要 (.txt)</button>
+<button type="button" class="ghost-btn" id="redoBtn">重新檢查</button>
+</div>
+
+<div class="paid-report" id="paidReportBox">
+<h3>完整報告<span id="paidReportTag">付費解鎖 · FULL REPORT</span></h3>
+<div id="paidReportLocked">
+<p>免費檢查給你分數和摘要；完整報告會把逐項依據、升級清單與搬遷順序整理成一份可保存的文件。透過下方 Paddle Sandbox 測試結帳（US$6.99）成功後，即在本機解鎖下載。</p>
+<p><strong>測試模式，不會真的扣款。</strong>結帳取消或失敗不會解鎖。</p>
+<button type="button" class="paddle-btn" data-paddle-kind="full">用 Paddle Sandbox 測試結帳解鎖 · US$6.99</button>
+<p class="sandbox-note">Paddle Sandbox · 測試模式，不會真的扣款</p>
+</div>
+<div id="paidReportUnlocked" hidden>
+<p><strong style="color:var(--green)">已解鎖（Sandbox 測試）</strong> — 你已透過 Paddle Sandbox 完成測試結帳，完整報告可在這台裝置的瀏覽器下載。台灣正式價格仍為 NT$199／次，本次為測試模式，未實際扣款。</p>
+<button type="button" class="ghost-btn" id="fullReportDlBtn">下載完整報告 (.txt)</button>
+</div>
+</div>
+</section>
+
+<!-- ================= NEWS ================= -->
+<section id="news">
+<div class="sec-head"><span class="sec-no">NEWS</span><h2>最新消息（2026-12-10 更新）</h2></div>
+<p class="sec-lede">論文出來之後，產業、開發者跟市場都有動作。以下六項是另外查證的後續發展，每項都標明來源與日期，和下方只談論文本身的 04 區塊分開看。</p>
+
+<div class="news-list">
+
+<article class="news-item">
+<h3>1. 比特幣安全聯盟回應：今天沒有任何改變</h3>
+<p class="news-meta"><span>來源：<b>Bitcoin Security Consortium（比特幣安全聯盟）於 X 發表聲明</b></span><span>日期：2026-12-09</span></p>
+<p>聯盟成員包括 Anchorage Digital、ARK Invest、BlackRock、Block、Blockstream、Coinbase、Fidelity Digital Assets、Galaxy 與 Strategy。他們對 Google 論文的回應很直接：</p>
+<blockquote class="news-quote">「這篇論文是理論資源估算，不包含任何新機器或實驗，比特幣的今天沒有任何改變。」</blockquote>
+<blockquote class="news-quote">「這些數字描述的是一名攻擊者已經建好並備妥整支量子機器艦隊的情況，今天已知連一台這樣的機器都不存在，多數專家估計 2030 年代前不會出現。」</blockquote>
+<p>聯盟也點出：論文中 13 台方案所依賴的<strong>量子連網</strong>，連作者本身都說是「尚未解決的技術挑戰」。至於長期的解法，聯盟認為<strong>雜湊式後量子簽名（hash-based post-quantum signatures）</strong>是比特幣的答案。</p>
+<p class="news-members">白話版：論文算的是「如果機器都造好了」會怎樣，不是「機器明天就來」。這和本頁一直強調的免責前提一致——攻擊是理論模型，所需機器尚不存在。</p>
+</article>
+
+<article class="news-item">
+<h3>2. 各鏈對照：96.6% 是比特幣的數字，不是每一條鏈</h3>
+<p class="news-meta"><span>來源：<b>Google Quantum AI 論文</b></span><span>日期：2026-12-08</span></p>
+<p>同篇論文有給出不同鏈在「交易確認前攻擊」模型下的成功率，差異很大。之前被到處引用的 <strong>96.6%</strong>，指的是<strong>比特幣（與比特幣現金）</strong>，不是所有鏈通用的攔截機率：</p>
+<table class="chain-table">
+<thead><tr><th>鏈</th><th>交易確認前攻擊成功率</th><th style="text-align:right">舊估計</th></tr></thead>
+<tbody>
+<tr><td><strong>比特幣 BTC</strong></td><td class="pct">96.6%</td><td class="old">61.4%</td></tr>
+<tr><td><strong>比特幣現金 BCH</strong></td><td class="pct">96.6%</td><td class="old">—</td></tr>
+<tr><td><strong>萊特幣 LTC</strong></td><td class="pct">87%</td><td class="old">—</td></tr>
+<tr><td><strong>Zcash 透明池</strong></td><td class="pct">75.7%</td><td class="old">—</td></tr>
+<tr><td><strong>狗狗幣 DOGE</strong></td><td class="pct">70.6%</td><td class="old">—</td></tr>
+<tr><td><strong>以太坊 ETH</strong></td><td class="pct">9.8%</td><td class="old">0.0%</td></tr>
+</tbody>
+</table>
+<p style="margin-top:10px">為什麼以太坊低這麼多？關鍵在確認與廣播的窗口結構不同。這張表也提醒一件事：<strong>引用數字之前，先問是哪一條鏈、哪一種攻擊模型。</strong></p>
+</article>
+
+<article class="news-item">
+<h3>3. Grayscale：約三分之一流通量在風險範圍內</h3>
+<p class="news-meta"><span>來源：<b>Grayscale Research</b></span><span>日期：2026-12-09 更新引述</span></p>
+<p>Grayscale Research 估計，<strong>約三分之一的比特幣流通量</strong>，暴露於量子攻擊風險之下。這呼應論文的邏輯：不是全部供給都一樣危險，先被點名的是公鑰已曝光、長期靜置的那一批——也正是本頁檢查器在幫你分辨的事。</p>
+</article>
+
+<article class="news-item">
+<h3>4. 開發者動起來：後量子簽名設計公布，2027 年 1 月底前交 BIP 草案</h3>
+<p class="news-meta"><span>來源：<b>比特幣開發者公布之後量子簽名初步設計</b></span><span>日期：2026-12-07</span></p>
+<p>比特幣開發者已公布<strong>後量子簽名的初步高階設計</strong>。九名 Bitcoin Core 貢獻者承諾，將在 <strong>2027 年 1 月底前</strong>公布正式的草案提案（BIP），供社群審查與採用。</p>
+<p>這一步的意義不在「明天就升級」，而在時程第一次被寫死：從論文警告、產業回應，到開發者交草案，升級這件事已經從討論變成排程。</p>
+</article>
+
+<article class="news-item">
+<h3>5. 市場反應：比特幣反漲 6.8%，站回 5 萬美元</h3>
+<p class="news-meta"><span>來源：<b>市場價格與市場解讀報導</b></span><span>日期：2026-12-09</span></p>
+<div class="news-price"><span class="news-price-n">$50,838 <em>+6.8%</em></span><span class="news-price-cap">2026-12-09 · 站回 5 萬美元 · 為 12 月 4 日以來首見</span></div>
+<p>出乎很多人意料，論文公布後比特幣不是崩，而是<strong>上漲 6.8% 至 50,838 美元</strong>。市場的解讀是：論文反而緩解了即時恐慌——因為它同時證明了<strong>所需的機器根本不存在</strong>；再加上比特幣安全聯盟的聲明帶來 reassurance（安心效應），賣壓反而退了。</p>
+<p>先講清楚：價格漲跌不代表風險消失，也不構成投資建議。這則消息值得記下的，是市場第一次把「量子風險」當成可以定價的資訊，而不是無法估計的末日傳聞。</p>
+<p><strong>後續發展（2026-12-10）：</strong>站上 5 萬美元只維持了一天。比特幣 12 月 10 日下跌約 6.4%，收在約 47,121 美元，<strong>已跌回 5 萬美元以下</strong>——詳見下方第 6 則更新。別把這裡的「站回 5 萬」當成現在的價格。</p>
+</article>
+
+<article class="news-item">
+<h3>6. 2026-12-10 更新：Solana 成立後量子工作小組；比特幣跌回 5 萬美元以下</h3>
+<p class="news-meta"><span>來源：<b>CoinDesk、Unchained、Helius（Solana 工作小組）；Finnhub（比特幣價格）</b></span><span>日期：2026-12-10</span></p>
+<p><strong>Solana 基金會於 12 月 9 日成立後量子工作小組。</strong>成員包括 Mastercard、Stripe、Coinbase、Circle、Tether、Kraken、Ledger 等 <strong>60 多家</strong>機構，以及錢包與託管業者。目標寫得很具體：<strong>2027 年 3 月 31 日前</strong>，讓主網資產具備後量子簽名保護；<strong>2027 年底前</strong>，把共識機制也改成後量子密碼。</p>
+<p>這是繼比特幣開發者公布後量子簽名設計（見第 4 則）之後，第二條主流鏈把升級時程寫死。差別在於：Solana 這次拉進來的不只是開發者，還有支付、交易所與託管等基礎設施業者——後量子升級正在從「研究議題」變成「產業排程」。</p>
+<div class="news-price"><span class="news-price-n">$47,121 <em style="color:var(--red)">−6.4%</em></span><span class="news-price-cap">比特幣 · 2026-12-10 23:31 UTC（Finnhub）· 跌回 5 萬美元以下</span></div>
+<p>比特幣 12 月 10 日下跌約 <strong>6.4%</strong>，收在約 <strong>47,121 美元</strong>，把前一天站回 5 萬美元的漲幅吐了回去。這波下跌的主因是<strong>總經因素</strong>：聯準會升息至 <strong>4.00%–4.25%</strong>、11 月 CPI 年增 <strong>3.7%</strong>，<strong>與量子消息無關</strong>。</p>
+<p>把兩天的價格放在一起看，結論很簡單：量子論文沒有主導這兩天的行情，總經才是。價格的部分到此為止，不構成投資建議。</p>
+</article>
+
+</div>
+</section>
+
+<!-- ================= PAPER ================= -->
+<section id="paper">
+<div class="sec-head"><span class="sec-no">04</span><h2>論文到底說了什麼</h2></div>
+<p class="sec-lede">戲謔歸戲謔，帳要算清楚。這篇論文真正的殺傷力，不是 21 秒，是它把攻擊從「單次」變成了「量產」。</p>
+
+<div class="paper-facts">
+<div class="fact"><div class="fact-n">13<em> 台</em></div><p>需要用量子網路連起來的量子電腦——目前一台都不存在</p></div>
+<div class="fact"><div class="fact-n">21<em> 秒</em></div><p>公鑰出現後，收尾算出私鑰的理論時間（前半段先預算好）</p></div>
+<div class="fact"><div class="fact-n">96.6<em>%</em></div><p>比特幣（與比特幣現金）在該模型下，交易確認前被攔截的機率，舊估計是 61.4%——這是比特幣的數字，不是通用攔截機率，各鏈對照見上方最新消息</p></div>
+<div class="fact"><div class="fact-n">0<em> 台</em></div><p>今天實際能跑這個攻擊的機器數量。量子連網本身還沒解決</p></div>
+</div>
+
+<div style="height:10px"></div>
+<div class="vs">
+<div class="vs-card vs-said">
+<h3>論文說了 ✓</h3>
+<ul>
+<li>攻擊可以拆兩段：<strong>先把前半段算好存著</strong>，等你的公鑰一出現，後半段 21 秒收尾。</li>
+<li>一次預備，可以<strong>重複用來打很多個目標</strong>——攻擊從手工變量產。</li>
+<li>比特幣、以太坊用的是同一條 secp256k1，示範打的是比特幣，排隊的是整個系統。</li>
+<li>作者自己呼籲：要加速升級<strong>後量子簽名</strong>。</li>
+</ul>
+</div>
+<div class="vs-card">
+<h3>論文沒說 ✗</h3>
+<ul>
+<li>沒說比特幣今天被破解了——<strong>能跑的機器還不存在</strong>。</li>
+<li>沒說哪天會成真。量子連網是它自己承認還沒解決的難題。</li>
+<li>沒說所有地址一樣危險：<strong>公鑰沒曝光的地址，連前半段都沒得預算。</strong></li>
+<li>沒說你該恐慌賣幣。它量化了威脅，反而讓風險第一次有了價錢。</li>
+</ul>
+</div>
+</div>
+
+<div class="attack-grid">
+<div class="attack">
+<span class="attack-en">ATTACK A — RESTING</span>
+<h3>靜置收割：躺著也中槍</h3>
+<p>公鑰早就公開在鏈上的地址（轉出過、老格式、Taproot），攻擊者不用等你動作，機器一到就能慢慢算、批量收割。這是存量風險，躲不掉，只能提前搬家。</p>
+<div class="attack-window">可用時間 <b>無限</b> — 公鑰一直在那裡</div>
+</div>
+<div class="attack">
+<span class="attack-en">ATTACK B — IN-FLIGHT</span>
+<h3>半路攔截：轉帳當下被搶</h3>
+<p>你一廣播交易，公鑰就曝光。攻擊者要在交易被打包確認前算出私鑰、偽造一筆更高手續費的交易搶先上鏈。比特幣的窗口約一個出塊時間——論文說，21 秒，夠了。</p>
+<div class="attack-window">可用時間 <b>≈10 分鐘</b> — BTC 平均出塊時間</div>
+</div>
+</div>
+</section>
+
+<!-- ================= PLANS ================= -->
+<section id="plans">
+<div class="sec-head"><span class="sec-no">05</span><h2>想要更完整的健檢？</h2></div>
+<p class="sec-lede">上面這次檢查，免費，隨便查。但一個人通常不只一個地址——以下是「世界第一等」規劃中的完整版方案，內容先講清楚，訂閱開放時會在 Threads 公告。</p>
+<div class="plans">
+<div class="plan">
+<div class="plan-name">免費檢查</div>
+<div class="plan-price">NT$0</div>
+<span class="plan-tag">就是你現在用的這個</span>
+<ul>
+<li>單一地址量子暴露分數</li>
+<li>靜置 / 轉帳雙風險拆解</li>
+<li>依結果產生的升級清單</li>
+<li>不限次數，不用註冊</li>
+</ul>
+<div class="plan-note">不用留 email，不用連錢包。</div>
+<button type="button" data-goto="#checker">回到檢查器</button>
+</div>
+<div class="plan plan-hot">
+<div class="plan-name">全錢包健檢報告</div>
+<div class="plan-price">NT$199<small> / 次</small></div>
+<span class="plan-tag">規劃中 · 即將開放</span>
+<ul>
+<li>一次盤點你全部地址（只貼公開地址，絕不碰私鑰）</li>
+<li>逐地址標出公鑰曝光狀態與優先級</li>
+<li>一份照著做就好的搬遷順序：先搬哪個、搬去哪型</li>
+<li>附「世界第一等」的拆局解讀：這波升級潮誰收錢</li>
+</ul>
+<div class="plan-note">開放時會先在 Threads @larry010499 公告，追蹤者優先。海外測試結帳：US$6.99／次（Paddle Sandbox）。</div>
+<button type="button" data-goto="#checker">先做免費檢查</button>
+<button type="button" class="paddle-btn" data-paddle-kind="full">Sandbox 測試結帳 · US$6.99</button>
+<p class="sandbox-note">Paddle Sandbox · 測試模式，不會真的扣款</p>
+<div class="unlock-status" id="fullUnlockStatus">完整報告：尚未解鎖</div>
+</div>
+<div class="plan">
+<div class="plan-name">量子風險監控</div>
+<div class="plan-price">NT$99<small> / 月</small></div>
+<span class="plan-tag">規劃中 · 訂閱制</span>
+<ul>
+<li>量子運算有新進展（新論文、新機器）第一時間通知</li>
+<li>BTC / ETH 後量子升級進度追蹤</li>
+<li>你的地址一旦出現新的曝光事件，立刻提醒</li>
+<li>每月一封「到底要不要緊」白話簡報</li>
+</ul>
+<div class="plan-note">不賣恐懼：沒事的那個月，簡報就只有一句「沒事」。海外測試訂閱：US$2.99／月（Paddle Sandbox）。</div>
+<button type="button" data-goto="#paper">先看懂論文</button>
+<button type="button" class="paddle-btn" data-paddle-kind="monitoring">Sandbox 測試訂閱 · US$2.99／月</button>
+<p class="sandbox-note">Paddle Sandbox · 測試模式，不會真的扣款</p>
+<div class="unlock-status" id="monitorUnlockStatus">監控：尚未啟用</div>
+</div>
+</div>
+
+<div class="sandbox-box" aria-label="Paddle Sandbox 測試結帳說明">
+<div class="sandbox-head"><span class="sandbox-badge">SANDBOX · TEST MODE</span><strong>海外結帳測試（Paddle）</strong></div>
+<p><strong>測試模式，不會真的扣款。</strong>上方兩個按鈕連到 Paddle Sandbox 測試結帳：完整報告 US$6.99 一次（21 Second Checker Full Report）、量子風險監控 US$2.99／月（21 Second Checker Quantum Risk Monitoring）。請用 Paddle 提供的測試付款方式完成流程，不要輸入真實卡號。</p>
+<p class="sandbox-small">結帳由 Paddle 安全頁面處理，本頁不經手卡號。結帳成功後，解鎖狀態只記在這台裝置的瀏覽器（localStorage）：完整報告可下載、監控顯示為已啟用；結帳關閉、取消或失敗都不會解鎖。台灣價格不變：完整報告 NT$199／次、監控 NT$99／月、免費 NT$0；目前尚未開放正式收費。</p>
+<div class="monitor-status" id="monitorStatus"><span class="monitor-dot" aria-hidden="true"></span><span><b>監控狀態：</b><span id="monitorStatusText">尚未啟用 — 完成 Sandbox 測試訂閱後會在此顯示已啟用。</span></span></div>
+</div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+<div class="sec-head"><span class="sec-no">06</span><h2>常見問題</h2></div>
+<div class="faq">
+<details>
+<summary>所以比特幣到底會不會歸零？</summary>
+<p>這篇論文沒有給出任何時間表。能跑攻擊的機器不存在，量子連網還沒解決，比特幣社群也早有後量子簽名的升級討論。真正的風險不是某天突然歸零，而是「升級要花錢、花時間」——當安全變成基建帳單，先付錢的人先活下來。這也是為什麼現在檢查自己的暴露程度，比恐慌賣幣有用。</p>
+</details>
+<details>
+<summary>為什麼「轉出過」這麼重要？</summary>
+<p>比特幣地址平常只公開公鑰的雜湊，量子電腦沒辦法從雜湊反推公鑰。但你一旦從地址轉出錢，簽名過程會把公鑰寫上鏈，從此永久公開。所以老手的做法是：地址只收不轉，轉出就整包搬走、永不回頭用。</p>
+</details>
+<details>
+<summary>Taproot（bc1p）不是最新最安全的嗎？</summary>
+<p>對今天的威脅，Taproot 的隱私和效率都更好。但它的設計是把調整過的公鑰直接放在鏈上——對量子攻擊來說，等於公鑰從第一天就曝光。所以在「量子」這張考卷上，最新格式反而比老式的雜湊地址更早被點名。這就是反轉：先進，不等於在每個戰場都先進。</p>
+</details>
+<details>
+<summary>放交易所是不是就沒我的事了？</summary>
+<p>量子風險的確變成交易所的事——他們的地址、他們的升級。但你的風險換了一種形式：托管風險。交易所被駭、倒閉、凍結提領，都不是量子電腦幹的，卻都發生過。檢查器會把這題的風險照實標成「轉移了，不是消失了」。</p>
+</details>
+<details>
+<summary>這個分數是官方標準嗎？</summary>
+<p>不是。這是依論文的攻擊模型（公鑰是否曝光、能否預先運算、攻擊窗口長短）設計的暴露程度估算，用來幫你排優先級，不是安全認證，也不是投資建議。真正的後量子遷移標準，要等 BTC / ETH 社群的正式升級方案。</p>
+</details>
+</div>
+</section>
+
+<!-- ================= LEGAL ================= -->
+<section id="terms">
+<div class="sec-head"><span class="sec-no">07</span><h2>條款與政策</h2></div>
+<p class="sec-lede">使用本服務前請先閱讀以下三份文件：服務條款、隱私政策與退款政策。付費方案（完整報告、量子風險監控）的交付與退款方式，都以本區塊為準。</p>
+<div class="legal-links">
+<a href="#terms-service">服務條款</a>
+<a href="#terms-privacy">隱私政策</a>
+<a href="#terms-refund">退款政策</a>
+</div>
+
+<div class="legal-list">
+
+<article class="legal-card" id="terms-service">
+<h3>服務條款</h3>
+<span class="legal-en">TERMS OF SERVICE</span>
+<p>「21秒檢查器」（以下稱「本服務」）是由「世界第一等」提供的線上工具，協助使用者了解自己持有的加密貨幣地址在量子運算威脅下的相對暴露程度。使用本服務，即表示你已閱讀並同意本條款。</p>
+<ul>
+<li><strong>本服務提供的是量子暴露程度估算，不是安全認證。</strong>檢查結果（包含 0–100 分數、靜置風險與轉帳風險）是依你的回答內容計算出的相對風險排序，用來協助你安排資產搬遷與升級的優先順序。</li>
+<li><strong>本服務不構成投資建議，也不構成安全保證。</strong>本服務的任何內容（包含分數、升級清單、報告與簡報）都不構成投資、財務、稅務或法律建議，也不保證你的資產不會遭受損失。是否買賣、搬遷或持有加密貨幣，請依你自己的判斷與專業諮詢決定。</li>
+<li><strong>估算依據為理論模型。</strong>本服務的分數模型依據 Google Quantum AI 於 2026 年 12 月 8 日發表之論文所述的攻擊模型與理論資源估算設計。該論文描述的是理論情境：<strong>執行該攻擊所需的量子電腦與量子連網技術目前尚不存在</strong>，論文本身亦未提出攻擊成真的時間表。</li>
+<li><strong>資訊可能隨研究進展而變動。</strong>量子運算與區塊鏈後量子升級的發展快速，本服務會盡力依最新公開資訊更新內容，但不保證資訊即時、完整或無誤；請以原始論文與各區塊鏈社群的正式公告為準。</li>
+<li><strong>使用者責任。</strong>你的私鑰與助記詞只屬於你本人。請勿在任何網站、表單或訊息中輸入私鑰或助記詞；因你自行洩漏私鑰或助記詞所造成的損失，與本服務無關。</li>
+<li><strong>條款變更。</strong>本條款如有修改，將直接更新於本頁，修改後繼續使用本服務即視為同意修改後的內容。如對本條款有任何疑問，請來信 <a href="mailto:salechen1208@gmail.com">salechen1208@gmail.com</a>。</li>
+</ul>
+</article>
+
+<article class="legal-card" id="terms-privacy">
+<h3>隱私政策</h3>
+<span class="legal-en">PRIVACY POLICY</span>
+<p>本服務的設計原則是「問習慣，不問資產」：我們不需要、也不會取得你的錢包控制權或錢包資料。</p>
+<ul>
+<li><strong>不連接錢包。</strong>本服務不要求、也不提供連接加密貨幣錢包的功能，不會要求你授權任何錢包簽名或交易。</li>
+<li><strong>不輸入地址。</strong>免費檢查只需要回答 6 題關於使用習慣的問題，不需要輸入任何錢包地址。</li>
+<li><strong>不索取私鑰或助記詞。</strong>本服務在任何情況下都不會索取你的私鑰、助記詞（Seed Phrase）或錢包密碼。任何以本服務名義要求你提供上述資訊的人，都是詐騙。</li>
+<li><strong>不儲存錢包資料。</strong>檢查結果只在你自己的裝置上計算，本服務不儲存你的錢包資料、地址或檢查答案。</li>
+<li><strong>聯絡資料的使用。</strong>當你主動來信聯繫時，我們只會將你的電子郵件地址用於回覆你的問題與處理訂單、退款相關事宜，不會用於其他行銷用途，也不會出售或提供給無關的第三方。</li>
+<li><strong>隱私相關聯絡。</strong>如對本政策有任何疑問，或希望查詢、更正、刪除你曾來信提供的資料，請來信 <a href="mailto:salechen1208@gmail.com">salechen1208@gmail.com</a>，我們會於工作日回覆處理。</li>
+</ul>
+</article>
+
+<article class="legal-card" id="terms-refund">
+<h3>退款政策</h3>
+<span class="legal-en">REFUND POLICY</span>
+<p>本服務的三種方案性質不同，退款方式如下，請在付款前確認你購買的方案類型。</p>
+<ul>
+<li><strong>免費檢查：NT$0。</strong>完全免費，不需付款、不需註冊，因此不涉及退款。</li>
+<li><strong>完整報告：NT$199／次，一次性數位報告。</strong>此為一次性購買的數位內容，報告一經交付（提供查閱或下載）即視為交付完成，<strong>交付後不接受退款</strong>。付款前請先使用免費檢查，確認本服務符合你的需求。</li>
+<li><strong>量子風險監控：NT$99／月，訂閱制。</strong>訂閱可<strong>隨時取消</strong>，取消後不會再收取下一期費用，監控服務持續到當期已付費期間結束為止；<strong>取消時，當期已收取的費用不按比例退還</strong>。</li>
+<li><strong>例外處理。</strong>如發生重複扣款、扣款成功但未收到報告，或其他明顯的付款異常，請來信 <a href="mailto:salechen1208@gmail.com">salechen1208@gmail.com</a> 說明訂單資訊，我們會查證後協助處理（含退款或補發報告）。</li>
+</ul>
+</article>
+
+</div>
+</section>
+
+<footer>
+<div class="footer-contact">
+<strong>聯絡資訊</strong><br />
+如有任何問題，歡迎來信聯繫：<a href="mailto:salechen1208@gmail.com">salechen1208@gmail.com</a><br />
+<span style="font-size:13px;color:var(--ink-2)">客服信箱：salechen1208@gmail.com · 我們會於工作日回覆</span>
+</div>
+<p>本工具依 Google Quantum AI 於 2026 年 12 月 8 日發表的論文所述攻擊模型設計，該攻擊目前為理論模型，所需機器尚不存在。分數為暴露程度估算，不構成投資建議或安全保證。加密貨幣價格與技術發展變化快速，請以最新公開資訊為準。</p>
+<p>再次提醒：任何要你輸入私鑰、助記詞的網站或訊息，都是詐騙。</p>
+<p>最後更新 2026-12-10</p>
+<p class="footer-sig">21秒檢查器 · 世界第一等 @larry010499 · 先拆局，再問誰是贏家</p>
+</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+(function () {
+"use strict";
+
+/* ---------- Address type options per coin ---------- */
+var ADDR = {
+btc: [
+{ v: "p2pk", t: "超早期 P2PK", d: "2009 年前後的原始格式，公鑰直接寫在鏈上", mono: "無前綴 · 礦工早期地址"},
+{ v: "p2pkh", t: "傳統地址", d: "最常見的老格式，公鑰藏在雜湊後面", mono: "1 開頭"},
+{ v: "p2sh", t: "巢狀 SegWit", d: "多簽與相容格式，公鑰同樣先藏在雜湊後", mono: "3 開頭"},
+{ v: "segwit", t: "原生 SegWit", d: "手續費低，公鑰藏在雜湊後面", mono: "bc1q 開頭"},
+{ v: "taproot",t: "Taproot", d: "最新格式，但調整後公鑰直接在鏈上", mono: "bc1p 開頭"},
+{ v: "unknown",t: "不知道", d: "用最保守的方式估算", mono: "—"}
+],
+eth: [
+{ v: "eoa-fresh", t: "全新帳戶", d: "只收過錢，還沒轉出過任何一筆", mono: "0x · 未簽名過"},
+{ v: "eoa-used", t: "用過的帳戶", d: "轉出過錢，公鑰可從簽名被反推", mono: "0x · 已簽名過"},
+{ v: "smart", t: "合約 / 多簽錢包", d: "如 Safe 多簽，風險取決於簽名方式", mono: "合約帳戶"},
+{ v: "unknown", t: "不知道", d: "用最保守的方式估算", mono: "—"}
+],
+other: [
+{ v: "hashed", t: "雜湊型地址", d: "公鑰藏在雜湊後面，轉出才曝光", mono: "多數 secp256k1 鏈"},
+{ v: "exposed", t: "公鑰直接公開", d: "地址本身或鏈上資料含公鑰", mono: "帳戶型鏈常見"},
+{ v: "unknown", t: "不知道", d: "用最保守的方式估算", mono: "—"}
+]
+};
+
+var addrOpts = document.getElementById("addrOpts");
+var addrHint = document.getElementById("addrHint");
+var HINTS = {
+btc: "看地址開頭就知道。<code>1</code> 是最老的一代，<code>bc1p</code> 是 Taproot。不確定就選「不知道」。",
+eth: "以太幣帳戶分兩種：一般帳戶（你自己拿私鑰）和合約帳戶（多簽、智慧錢包）。",
+other: "多數用 secp256k1 的鏈，地址不是雜湊型就是帳戶型。不確定就選「不知道」。"
+};
+
+function renderAddr(coin, keepValue) {
+var list = ADDR[coin];
+var current = keepValue || null;
+addrOpts.innerHTML = "";
+list.forEach(function (o, i) {
+var lab = document.createElement("label");
+lab.className = "opt";
+var checked = current? (o.v === current): (i === 1);
+lab.innerHTML = '<input type="radio" name="addr" value="' + o.v + '"' + (checked? " checked": "") + " />" +
+'<span class="opt-card"><b>' + o.t + '</b><small>' + o.d + '</small><small class="opt-card-mono">' + o.mono + "</small></span>";
+addrOpts.appendChild(lab);
+});
+addrHint.innerHTML = HINTS[coin];
+}
+
+function getVal(name) {
+var el = document.querySelector('input[name="' + name + '"]:checked');
+return el? el.value: null;
+}
+function setVal(name, value) {
+var els = document.querySelectorAll('input[name="' + name + '"]');
+els.forEach(function (el) { el.checked = el.value === value;});
+}
+
+var checked = false;
+
+/* coin switch */
+document.querySelectorAll('input[name="coin"]').forEach(function (el) {
+el.addEventListener("change", function () { renderAddr(el.value); markDirty(); if (checked) runCheck(false);});
+});
+renderAddr("btc");
+
+/* ---------- Presets ---------- */
+var PRESETS = {
+old: { coin: "btc", addr: "p2pk", spent: "yes", reuse: "always", storage: "cold", amount: "large"},
+normal: { coin: "btc", addr: "segwit", spent: "yes", reuse: "sometimes", storage: "hot", amount: "mid"},
+taproot: { coin: "btc", addr: "taproot", spent: "no", reuse: "never", storage: "hot", amount: "mid"},
+cold: { coin: "btc", addr: "p2pkh", spent: "no", reuse: "always", storage: "cold", amount: "allin"},
+exchange: { coin: "btc", addr: "segwit", spent: "unknown", reuse: "sometimes", storage: "exchange", amount: "mid"}
+};
+document.querySelectorAll(".preset-btn").forEach(function (btn) {
+btn.addEventListener("click", function () {
+document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active");});
+btn.classList.add("active");
+var p = PRESETS[btn.getAttribute("data-preset")];
+setVal("coin", p.coin);
+renderAddr(p.coin, p.addr);
+setVal("spent", p.spent);
+setVal("reuse", p.reuse);
+setVal("storage", p.storage);
+setVal("amount", p.amount);
+runCheck(true);
+});
+});
+function markDirty() {
+document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active");});
+}
+document.getElementById("checkForm").addEventListener("change", function () {
+markDirty();
+if (checked) runCheck(false);
+});
+
+/* ---------- Scoring model ---------- */
+function score(inp) {
+var resting, flying;
+var factors = [];
+var pubKnown = false;
+var pubOnChain = false;
+
+if (inp.coin === "btc") {
+if (inp.addr === "p2pk") { resting = 92; pubKnown = true; pubOnChain = true;
+factors.push({ t: "up", h: "地址格式：公鑰裸奔", p: "超早期 P2PK 把公鑰直接寫在鏈上，沒有雜湊保護。這批地址是攻擊者名單上的第一頁。"});}
+else if (inp.addr === "taproot"){ resting = 66; pubKnown = true; pubOnChain = true;
+factors.push({ t: "up", h: "地址格式：Taproot 公鑰在鏈上", p: "Taproot 把調整後的公鑰直接放上鏈，最新格式在量子考卷上反而最早被點名。"});}
+else if (inp.addr === "p2pkh") { resting = 18;
+factors.push({ t: "ok", h: "地址格式：公鑰藏在雜湊後", p: "1 開頭地址只公開公鑰雜湊，量子電腦無法從雜湊反推公鑰。"});}
+else if (inp.addr === "p2sh") { resting = 22;
+factors.push({ t: "ok", h: "地址格式：公鑰藏在雜湊後", p: "3 開頭地址同樣先藏公鑰，靜置狀態下相對安全。"});}
+else if (inp.addr === "segwit") { resting = 18;
+factors.push({ t: "ok", h: "地址格式：公鑰藏在雜湊後", p: "bc1q 地址只公開公鑰雜湊，還沒花錢之前，攻擊者連目標都鎖定不了。"});}
+else { resting = 48;
+factors.push({ t: "mid", h: "地址格式：不確定", p: "不知道格式就用最保守估算：假設你介於安全與曝光之間。"});}
+} else if (inp.coin === "eth") {
+if (inp.addr === "eoa-used") { resting = 72; pubKnown = true;
+factors.push({ t: "up", h: "帳戶狀態：公鑰可被反推", p: "以太幣帳戶只要簽過一筆交易，公鑰就能從簽名反推出來，等於已經曝光。"});}
+else if (inp.addr === "eoa-fresh") { resting = 24;
+factors.push({ t: "ok", h: "帳戶狀態：還沒簽過名", p: "只收過錢的帳戶，公鑰還沒因為簽名被反推，靜置風險低。"});}
+else if (inp.addr === "smart") { resting = 42;
+factors.push({ t: "mid", h: "帳戶狀態：合約 / 多簽", p: "合約錢包的風險看簽名門檻與升級機制，多簽能買到反應時間，但不是量子免疫。"});}
+else { resting = 50;
+factors.push({ t: "mid", h: "帳戶狀態：不確定", p: "用最保守方式估算：假設公鑰可能已經曝光。"});}
+} else {
+if (inp.addr === "exposed") { resting = 74; pubKnown = true; pubOnChain = true;
+factors.push({ t: "up", h: "地址格式：公鑰公開", p: "公鑰直接公開的地址，靜置狀態就等於把目標釘好。"});}
+else if (inp.addr === "hashed") { resting = 20;
+factors.push({ t: "ok", h: "地址格式：公鑰藏在雜湊後", p: "還沒轉出之前，攻擊者拿不到你的公鑰。"});}
+else { resting = 50;
+factors.push({ t: "mid", h: "地址格式：不確定", p: "用最保守方式估算。"});}
+}
+
+if (inp.spent === "yes" &&!pubOnChain) {
+resting += 34; pubKnown = true;
+factors.push({ t: "up", h: "轉出紀錄：公鑰已永久曝光", p: "你從這個地址轉出過錢，公鑰已經寫上鏈。攻擊者的前半段運算，現在就能開始。"});
+} else if (inp.spent === "yes" && pubOnChain) {
+factors.push({ t: "mid", h: "轉出紀錄：本來就全公開", p: "這個格式的公鑰從第一天就在鏈上，轉不轉出沒有差別。"});
+} else if (inp.spent === "unknown") {
+resting += 14;
+factors.push({ t: "mid", h: "轉出紀錄：不確定", p: "不記得就當作曝光處理——保守一點，總比被偷了才想起來好。"});
+} else {
+factors.push({ t: "ok", h: "轉出紀錄：從未轉出", p: "這個地址只收過錢，公鑰還沒上過鏈，預先運算打不到你。"});
+}
+
+if (inp.reuse === "always") {
+resting += 12;
+factors.push({ t: "up", h: "使用習慣：固定同一個地址", p: "所有資金集中在同一個已知的目標上，攻擊者一次預備、一次收割，規模經濟滿點。"});
+} else if (inp.reuse === "sometimes") {
+resting += 6;
+factors.push({ t: "mid", h: "使用習慣：偶爾重複使用", p: "重複使用的那幾次，把你的資金位置畫成了地圖。"});
+} else {
+factors.push({ t: "ok", h: "使用習慣：每次換新地址", p: "資金分散在不同地址，單一目標的價值低，攻擊者排隊也排不到你前面。"});
+}
+
+if (inp.storage === "cold") {
+resting += 10;
+factors.push({ t: "mid", h: "存放方式：長期冷儲存", p: "冷錢包躲得掉駭客，躲不掉時間。放得越久，留給未來機器的運算時間越多——靜置風險就是為你這種人設計的。"});
+} else if (inp.storage === "exchange") {
+resting -= 14;
+factors.push({ t: "mid", h: "存放方式：交易所托管", p: "量子風險轉給交易所了，但你換來的是托管風險：被駭、倒閉、凍結提領，都不用等量子電腦就會發生。"});
+} else {
+factors.push({ t: "ok", h: "存放方式：熱錢包常交易", p: "進出頻繁，資金停留時間短，靜置暴露窗口相對小——但你的轉帳次數多，每次廣播都是一次攔截機會。"});
+}
+
+resting = Math.max(2, Math.min(99, Math.round(resting)));
+
+if (pubKnown) { flying = 88;} else { flying = 56;}
+if (inp.storage === "exchange") flying -= 22;
+if (inp.storage === "hot") flying += 5;
+if (inp.reuse === "always") flying += 4;
+flying = Math.max(4, Math.min(98, Math.round(flying)));
+
+var total = Math.round(resting * 0.55 + flying * 0.45);
+return { resting: resting, flying: flying, total: total, factors: factors, pubKnown: pubKnown, pubOnChain: pubOnChain};
+}
+
+function levelOf(v) {
+if (v < 35) return { key: "low", badge: "低風險 · 暫時安全", cls: "lv-low", color: "var(--green)"};
+if (v < 60) return { key: "mid", badge: "中風險 · 已被點名", cls: "lv-mid", color: "var(--yellow)"};
+if (v < 80) return { key: "high", badge: "高風險 · 名單前段", cls: "lv-high", color: "var(--orange)"};
+return { key: "crit", badge: "紅色警戒 · 優先處理", cls: "lv-crit", color: "var(--red)"};
+}
+
+var VERDICTS = {
+low: { line: "判決：暫時無罪，但別太得意。", sub: "你的公鑰還沒曝光，攻擊者的預先運算打不到你。真正的風險在未來某次手滑——轉出後不換地址的那一刻。"},
+mid: { line: "判決：還沒判死刑，但已經被點名了。", sub: "你的暴露程度中等：有些習慣把你往名單前面推。不用恐慌，但升級清單上的事，挑個週末做一做。"},
+high: { line: "判決：你在名單上，而且排得蠻前面。", sub: "公鑰已經曝光或即將曝光，資金又集中。機器還沒出生是你的緩刑期——拿來搬家，不要拿來裝沒事。"},
+crit: { line: "判決：死刑，緩刑中——因為兇手還沒出生。", sub: "你的公鑰完全公開、資金集中又長期靜置，是論文攻擊模型裡的第一批目標。好消息：你現在有他們沒有的東西，時間。用它。"}
+};
+
+var AMOUNT_TXT = {
+small: "金額影響：小額試水，就算中招也是學費等級。",
+mid: "金額影響：一筆像樣的錢，中招會痛，值得花半小時處理。",
+large: "金額影響：大額資產，你在攻擊者的名單上不只排得前面，名字還被畫了螢光筆。",
+allin: "金額影響：身家等級。這種部位不該只有一個地址、一個風險等級——分散和搬遷都是現在進行式。"
+};
+
+/* ---------- Checklist builder ---------- */
+function buildChecklist(inp, res) {
+var items = [];
+if (inp.storage === "exchange") {
+items.push({ pri: "now", priTxt: "先做", h: "把大額部位從交易所提出來", p: "托管等於把量子風險和交易所風險綁在一起。提出到自己控制的錢包，用未曝光過的新地址收。"});
+}
+if (res.pubOnChain && inp.addr === "p2pk") {
+items.push({ pri: "now", priTxt: "先做", h: "把老地址的幣整包搬走", p: "P2PK 公鑰裸奔十幾年，是所有名單的第一頁。搬到 bc1q 的新地址，而且只搬一次、搬完永不再用舊地址。"});
+} else if (res.pubOnChain && inp.addr === "taproot") {
+items.push({ pri: "soon", priTxt: "排程", h: "Taproot 大額部位考慮分散到 bc1q", p: "Taproot 公鑰直接在鏈上。日常小額可以繼續用，大額長期部位建議移到公鑰未曝光的 SegWit 地址分散放。"});
+}
+if (inp.spent === "yes" || inp.spent === "unknown") {
+items.push({ pri: "now", priTxt: "先做", h: "已轉出過的地址，餘額搬到全新地址", p: "只要轉出過一次，公鑰就永久公開。把餘額移到一個從未轉出、從未公開過的新地址，等於把自己從預先運算名單上劃掉。"});
+}
+if (inp.reuse!== "never") {
+items.push({ pri: "soon", priTxt: "排程", h: "停止重複使用地址", p: "錢包設定裡打開「每次收款用新地址」。收款連結、固定捐款地址、薪水地址全部換掉——舊地址收到的錢，定期整包搬走。"});
+}
+if (inp.storage === "cold") {
+items.push({ pri: "soon", priTxt: "排程", h: "冷儲存也要排隊升級", p: "長期部位最怕靜置收割。訂一個提醒：每季看一次後量子升級進度，BTC / ETH 一推出正式遷移方案，排第一批搬。"});
+}
+items.push({ pri: "soon", priTxt: "排程", h: "大額轉帳前，先小額試轉並盡快完成確認", p: "轉帳廣播的那一刻公鑰就曝光，能縮短的只有等待時間：手續費給足、別讓交易在記憶池裡躺過夜。"});
+items.push({ pri: "watch", priTxt: "追蹤", h: "追蹤後量子簽名升級進度", p: "BTC 社群的後量子提案、ETH 的帳戶抽象遷移路徑都在進行中。你不需要看懂數學，只需要知道：正式方案上線的那天，就是搬家死線的開始。"});
+items.push({ pri: "watch", priTxt: "基本功", h: "助記詞離線保存、永不打字輸入", p: "跟量子無關，但九成的幣不是被量子電腦偷的，是被釣魚和假網站偷的。助記詞只寫在紙上或鋼板上，任何螢幕要你輸入它，都是詐騙。"});
+return items;
+}
+
+/* ---------- Render ---------- */
+var lastResult = null, lastInput = null;
+
+function countUp(el, to, dur) {
+var start = null;
+function step(ts) {
+if (!start) start = ts;
+var p = Math.min(1, (ts - start) / dur);
+el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+if (p < 1) requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+}
+
+function runCheck(scroll) {
+var inp = {
+coin: getVal("coin") || "btc",
+addr: getVal("addr") || "unknown",
+spent: getVal("spent") || "unknown",
+reuse: getVal("reuse") || "sometimes",
+storage: getVal("storage") || "hot",
+amount: getVal("amount") || "small"
+};
+var res = score(inp);
+lastResult = res; lastInput = inp;
+var lv = levelOf(res.total);
+var vd = VERDICTS[lv.key];
+
+var sec = document.getElementById("result");
+sec.classList.add("show");
+
+countUp(document.getElementById("scoreNum"), res.total, 800);
+countUp(document.getElementById("restNum"), res.resting, 800);
+countUp(document.getElementById("flyNum"), res.flying, 800);
+document.querySelector(".score-num").style.color = lv.color;
+
+var badge = document.getElementById("levelBadge");
+badge.textContent = lv.badge;
+badge.className = "level-badge " + lv.cls;
+document.getElementById("verdictLine").textContent = vd.line;
+document.getElementById("verdictSub").textContent = vd.sub + " " + AMOUNT_TXT[inp.amount];
+
+var mf = document.getElementById("meterFill");
+mf.style.background = lv.color;
+requestAnimationFrame(function () { mf.style.width = res.total + "%";});
+var rf = document.getElementById("restFill"), ff = document.getElementById("flyFill");
+rf.style.background = levelOf(res.resting).color;
+ff.style.background = levelOf(res.flying).color;
+requestAnimationFrame(function () { rf.style.width = res.resting + "%"; ff.style.width = res.flying + "%";});
+
+document.getElementById("restNote").textContent = res.pubKnown
+? "你的公鑰已經在鏈上，攻擊者的前半段運算隨時能開始——這是存量風險，只能靠搬家消除。"
+: "你的公鑰還沒曝光，靜置狀態下攻擊者連目標都鎖定不了。保持下去：只收不轉，轉了就換地址。";
+document.getElementById("flyNote").textContent = res.pubKnown
+? "公鑰已知，攻擊者預算完畢：你一廣播交易，21 秒收尾、搶先偽造交易的劇本完整成立。"
+: "公鑰在你廣播的瞬間才曝光，攻擊者要在一個出塊時間內從零算起——窗口還在，但比預算攻擊難得多。";
+
+var fl = document.getElementById("factorList");
+fl.innerHTML = "";
+res.factors.forEach(function (f) {
+var div = document.createElement("div");
+div.className = "factor";
+var tagTxt = f.t === "up"? "風險 ↑": f.t === "mid"? "注意": "安全 ✓";
+div.innerHTML = '<span class="factor-tag ' + (f.t === "up"? "tag-up": f.t === "mid"? "tag-mid": "tag-ok") + '">' + tagTxt + "</span><p><b>" + f.h + "。</b>" + f.p + "</p>";
+fl.appendChild(div);
+});
+
+var cl = document.getElementById("checklist");
+cl.innerHTML = "";
+buildChecklist(inp, res).forEach(function (it) {
+var li = document.createElement("li");
+li.innerHTML = '<div class="checklist-text"><b>' + it.h + "</b><p>" + it.p + '</p></div><span class="checklist-pri ' + (it.pri === "now"? "pri-now": it.pri === "soon"? "pri-soon": "pri-watch") + '">' + it.priTxt + "</span>";
+cl.appendChild(li);
+});
+
+checked = true;
+resetSim();
+if (scroll) {
+setTimeout(function () { sec.scrollIntoView({ behavior: "smooth", block: "start"});}, 60);
+}
+}
+
+document.getElementById("checkForm").addEventListener("submit", function (e) {
+e.preventDefault();
+runCheck(true);
+});
+document.getElementById("redoBtn").addEventListener("click", function () {
+document.getElementById("checker").scrollIntoView({ behavior: "smooth"});
+});
+
+/* ---------- Simulation ---------- */
+var simTimer = null;
+var simBtn = document.getElementById("simBtn");
+var simTime = document.getElementById("simTime");
+var simPhase = document.getElementById("simPhase");
+var simFill = document.getElementById("simFill");
+var PHASES = [
+{ until: 17.5, txt: "階段 1/4 — 鎖定公鑰：從鏈上資料撈出你的公鑰（早就存好了）"},
+{ until: 11, txt: "階段 2/4 — 量子收尾：預算好的前半段接上，Shor 演算法全速運算"},
+{ until: 5, txt: "階段 3/4 — 私鑰到手：偽造簽名產生中，金額、收款地址全換成攻擊者的"},
+{ until: 0.01, txt: "階段 4/4 — 搶先廣播：手續費拉高，你的交易還在排隊，他的先上鏈"},
+{ until: 0, txt: "完成 — 在論文的模型裡，你的幣已經不是你的了。（現實：機器還沒出生）"}
+];
+function resetSim() {
+if (simTimer) { cancelAnimationFrame(simTimer); simTimer = null;}
+simTime.textContent = "21.0";
+simFill.style.width = "0%";
+simPhase.textContent = "待命 — 等待你的公鑰出現";
+simBtn.disabled = false;
+simBtn.textContent = "▶ 模擬攻擊";
+}
+simBtn.addEventListener("click", function () {
+if (!checked) { runCheck(false);}
+resetSim();
+simBtn.disabled = true;
+simBtn.textContent = "攻擊進行中…";
+var t0 = null, DUR = 6300;
+function frame(ts) {
+if (!t0) t0 = ts;
+var p = Math.min(1, (ts - t0) / DUR);
+var remain = 21 * (1 - p);
+simTime.textContent = remain.toFixed(1);
+simFill.style.width = (p * 100) + "%";
+for (var i = 0; i < PHASES.length; i++) {
+if (remain > PHASES[i].until || (PHASES[i].until === 0 && remain <= 0.01)) { simPhase.textContent = PHASES[i].txt; break;}
+}
+if (p < 1) { simTimer = requestAnimationFrame(frame);}
+else {
+simPhase.textContent = PHASES[PHASES.length - 1].txt;
+simBtn.disabled = false;
+simBtn.textContent = "↻ 再模擬一次";
+}
+}
+simTimer = requestAnimationFrame(frame);
+});
+
+/* ---------- Report / copy / download ---------- */
+var toast = document.getElementById("toast");
+var toastT = null;
+function showToast(msg) {
+toast.textContent = msg;
+toast.classList.add("show");
+clearTimeout(toastT);
+toastT = setTimeout(function () { toast.classList.remove("show");}, 2400);
+}
+function reportText() {
+if (!lastResult) return "";
+var lv = levelOf(lastResult.total);
+var coinName = { btc: "比特幣 BTC", eth: "以太幣 ETH", other: "其他 secp256k1 幣"}[lastInput.coin];
+var lines = [
+"",
+"幣種：" + coinName,
+"總暴露分數：" + lastResult.total + "/100（" + lv.badge + "）",
+"靜置風險：" + lastResult.resting + "/100",
+"轉帳風險：" + lastResult.flying + "/100",
+"判決：" + VERDICTS[lv.key].line,
+"",
+"分數依據："
+];
+lastResult.factors.forEach(function (f) { lines.push("・" + f.h + "：" + f.p);});
+lines.push("", "升級清單：");
+buildChecklist(lastInput, lastResult).forEach(function (it, i) { lines.push((i + 1) + ". [" + it.priTxt + "] " + it.h + " — " + it.p);});
+lines.push("", "註：依 Google Quantum AI 2026.12.08 論文攻擊模型估算，該攻擊目前為理論模型，所需機器尚不存在。本結果不構成投資建議。");
+lines.push("— 世界第一等 @larry010499");
+return lines.join("\n");
+}
+document.getElementById("copyBtn").addEventListener("click", function () {
+var txt = reportText();
+if (!txt) return;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(txt).then(function () { showToast("檢查結果已複製，去貼給朋友嚇嚇他");}, function () { showToast("複製失敗，請改用下載報告");});
+} else { showToast("這個瀏覽器不支援複製，請改用下載報告");}
+});
+document.getElementById("dlBtn").addEventListener("click", function () {
+var txt = reportText();
+if (!txt) return;
+var blob = new Blob([txt], { type: "text/plain;charset=utf-8"});
+var a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "21秒檢查報告.txt";
+document.body.appendChild(a);
+a.click();
+setTimeout(function () { URL.revokeObjectURL(a.href); a.remove();}, 400);
+showToast("報告已下載");
+});
+
+/* plan buttons scroll */
+document.querySelectorAll("[data-goto]").forEach(function (b) {
+b.addEventListener("click", function () {
+var target = document.querySelector(b.getAttribute("data-goto"));
+if (target) target.scrollIntoView({ behavior: "smooth"});
+});
+});
+
+/* ---------- Paddle Sandbox checkout (test mode only) ---------- */
+var PADDLE_PRICES = {
+full: "pri_01m9h5jywya5aghkm441yv7r7d",
+monitoring: "pri_01m9h5mmzvvzkkyf570hpfhw2k"
+};
+var PADDLE_KEYS = {
+full: "21checker_paddle_full_unlocked",
+monitoring: "21checker_paddle_monitoring_unlocked"
+};
+var pendingPaddleKind = null;
+var paddleCompletedHandled = false;
+
+function paddleIsUnlocked(kind) {
+try { return localStorage.getItem(PADDLE_KEYS[kind]) === "1"; } catch (e) { return false; }
+}
+function paddleSetUnlocked(kind) {
+try {
+localStorage.setItem(PADDLE_KEYS[kind], "1");
+localStorage.setItem(PADDLE_KEYS[kind] + "_at", new Date().toISOString());
+} catch (e) {}
+refreshPaddleUI();
+}
+function refreshPaddleUI() {
+var full = paddleIsUnlocked("full");
+var mon = paddleIsUnlocked("monitoring");
+var fs = document.getElementById("fullUnlockStatus");
+if (fs) { fs.textContent = full? "完整報告：已解鎖（Sandbox 測試）": "完整報告：尚未解鎖"; fs.classList.toggle("is-unlocked", full); }
+var ms = document.getElementById("monitorUnlockStatus");
+if (ms) { ms.textContent = mon? "監控：已啟用（Sandbox 測試）": "監控：尚未啟用"; ms.classList.toggle("is-unlocked", mon); }
+var locked = document.getElementById("paidReportLocked");
+var unlocked = document.getElementById("paidReportUnlocked");
+if (locked) locked.hidden = full;
+if (unlocked) unlocked.hidden = !full;
+var tag = document.getElementById("paidReportTag");
+if (tag) tag.textContent = full? "已解鎖 · FULL REPORT": "付費解鎖 · FULL REPORT";
+var box = document.getElementById("monitorStatus");
+var mtxt = document.getElementById("monitorStatusText");
+if (box) box.classList.toggle("is-active", mon);
+if (mtxt) mtxt.textContent = mon? "已啟用（Sandbox 測試訂閱）— 量子新進展與後量子升級進度會依監控方案通知；本狀態僅記錄於本機瀏覽器。": "尚未啟用 — 完成 Sandbox 測試訂閱後會在此顯示已啟用。";
+document.querySelectorAll('[data-paddle-kind="full"]').forEach(function (b) {
+if (full && b.classList.contains("paddle-btn") && b.closest(".plan")) b.textContent = "已解鎖 · Sandbox 再次測試結帳 US$6.99";
+});
+document.querySelectorAll('[data-paddle-kind="monitoring"]').forEach(function (b) {
+if (mon && b.classList.contains("paddle-btn") && b.closest(".plan")) b.textContent = "已啟用 · Sandbox 再次測試訂閱 US$2.99／月";
+});
+}
+function paddleKindFromEvent(event) {
+try {
+var data = event && event.data? event.data: (event && event.detail? event.detail: null);
+var items = data && (data.items || (data.checkout && data.checkout.items));
+if (items && items.length) {
+for (var i = 0; i < items.length; i++) {
+var pid = items[i].price_id || items[i].priceId || (items[i].price && items[i].price.id);
+if (pid === PADDLE_PRICES.full) return "full";
+if (pid === PADDLE_PRICES.monitoring) return "monitoring";
+}
+}
+} catch (e) {}
+return pendingPaddleKind;
+}
+function handlePaddleEvent(event) {
+if (!event || !event.name) return;
+if (event.name === "checkout.completed") {
+paddleCompletedHandled = true;
+var kind = paddleKindFromEvent(event) || "full";
+paddleSetUnlocked(kind);
+showToast(kind === "monitoring"? "Sandbox 測試訂閱成功 — 監控已啟用（未實際扣款）": "Sandbox 測試結帳成功 — 完整報告已解鎖（未實際扣款）");
+pendingPaddleKind = null;
+} else if (event.name === "checkout.error" || event.name === "checkout.payment.failed" || event.name === "checkout.failed") {
+showToast("Sandbox 結帳未完成，未解鎖 — 請重試");
+pendingPaddleKind = null;
+} else if (event.name === "checkout.closed") {
+if (!paddleCompletedHandled) { showToast("已關閉 Sandbox 結帳，未付款、未解鎖"); }
+paddleCompletedHandled = false;
+pendingPaddleKind = null;
+}
+}
+var paddleReady = false;
+try {
+if (window.Paddle) {
+window.Paddle.Initialize({ token: "test_7cf281216320caf0c1accf437b7", environment: "sandbox", eventCallback: handlePaddleEvent });
+paddleReady = true;
+}
+} catch (e) { paddleReady = false; }
+function openPaddleCheckout(kind) {
+var priceId = PADDLE_PRICES[kind];
+if (!priceId) return;
+pendingPaddleKind = kind;
+paddleCompletedHandled = false;
+if (!window.Paddle) {
+showToast("Paddle 測試結帳載入失敗，請檢查網路後重新整理");
+pendingPaddleKind = null;
+return;
+}
+try {
+if (!paddleReady) {
+window.Paddle.Initialize({ token: "test_7cf281216320caf0c1accf437b7", environment: "sandbox", eventCallback: handlePaddleEvent });
+paddleReady = true;
+}
+window.Paddle.Checkout.open({ items: [{ priceId: priceId, quantity: 1 }] });
+} catch (e) {
+showToast("無法開啟 Sandbox 結帳，請稍後重試");
+pendingPaddleKind = null;
+}
+}
+document.querySelectorAll("[data-paddle-kind]").forEach(function (b) {
+b.addEventListener("click", function () { openPaddleCheckout(b.getAttribute("data-paddle-kind")); });
+});
+var fullDl = document.getElementById("fullReportDlBtn");
+if (fullDl) fullDl.addEventListener("click", function () {
+if (!paddleIsUnlocked("full")) { showToast("完整報告尚未解鎖"); return; }
+if (!lastResult) { showToast("請先完成一次免費檢查，再下載完整報告"); document.getElementById("checker").scrollIntoView({ behavior: "smooth"}); return; }
+var txt = "21秒檢查器 — 完整報告（FULL REPORT）\n" + reportText() + "\n\n[完整報告 · Sandbox 測試解鎖]\n本報告經 Paddle Sandbox 測試結帳解鎖，測試模式未實際扣款。台灣正式價格為 NT$199／次。\n搬遷順序原則：先搬公鑰已曝光且長期靜置的地址，其次處理重複使用的收款地址，最後排程追蹤後量子簽名正式方案。\n";
+var blob = new Blob([txt], { type: "text/plain;charset=utf-8"});
+var a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "21秒完整報告.txt";
+document.body.appendChild(a);
+a.click();
+setTimeout(function () { URL.revokeObjectURL(a.href); a.remove();}, 400);
+showToast("完整報告已下載");
+});
+refreshPaddleUI();
+})();
+</script>
+</body>
+</html>
